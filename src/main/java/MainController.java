@@ -235,10 +235,10 @@ public class MainController {
         }
         StringBuilder out = new StringBuilder();
         for (Token token : tokens) {
-            String label = tokenLabel(token);
+            String label = tokenLabel(token) + ":";
             out.append(label);
-            out.append(" ".repeat(width - label.length()));
-            out.append(": ").append(token.getValue()).append('\n');
+            out.append(" ".repeat(width + 1 - label.length()));
+            out.append(token.getValue()).append('\n');
         }
         return out.toString();
     }
