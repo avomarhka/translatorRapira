@@ -46,21 +46,22 @@ public class Analyz {
             boolean last = (i == stroka.length() - 1);
 
             if (i + 1 < stroka.length()) {
-                String two = stroka.substring(i, i + 2);
-                if (Token.isSpecialSymbols(two)) {
-                   if (!buff.isEmpty()) {
-                         if (isAlpha(buff.charAt(0))) {
-                             if (Token.isSpecialWord(buff)) {
-                                 tokens.add(new Token(Token.SpecialWords.get(buff), buff));
-                             } else {
-                                 tokens.add(identifier(buff));
-                             }
-                             buff = "";
-                         } else {
-                             tokens.add(literal(buff));
-                             buff = "";
-                         }
-                   }
+                char next = stroka.charAt(i + 1);
+                String two = null;
+                if (curS == '<' && next == '=') two = "<=";
+                else if (curS == '>' && next == '=') two = ">=";
+                else if (curS == '/' && next == '=') two = "/=";
+                else if (curS == '-' && next == '>') two = "->";
+                else if (curS == '/' && next == '/') two = "//";
+                if (two != null) {
+                    if (!buff.isEmpty()) {
+                        if (isAlpha(buff.charAt(0))) {
+                            closeWord();
+                        } else {
+                            tokens.add(literal(buff));
+                            buff = "";
+                        }
+                    }
                     tokens.add(new Token(Token.SpecialSymbols.get(two), two));
                     i += 1;
                     continue;
@@ -69,22 +70,10 @@ public class Analyz {
 
             if (buff.isEmpty()) {
 
-                if (Character.isLetter(curS)) {
-                    if (isAlpha(curS)) {
-                        buff += curS;
+                if (isAlpha(curS)) {
+                    buff += curS;
 
-                        if (last) {
-                            if (Token.isSpecialWord(buff)) {
-                                tokens.add(new Token(Token.SpecialWords.get(buff), buff));
-                            } else {
-                                tokens.add(identifier(buff));
-                            }
-                            buff = "";
-                        }
-                    } else {
-                        throw new Exception("Подмножество поддерживает только буквы "
-                                + "латинского и русского алфавитов.");
-                    }
+                    if (last) closeWord();
                 } else if (isDigit(curS)) {
                     buff += curS;
                     if (last) {
@@ -119,46 +108,22 @@ public class Analyz {
 
                 if (isAlpha(buff.charAt(0))) {
 
-                    if (Character.isLetter(curS)) {
-                        if (isAlpha(curS)) {
-                            buff += curS;
-                            if (buff.length() > 12) {
-                                throw new Exception("Идентификатор не может содержать более 12 символов.");
-                            }
-
-                            if (last) {
-                                if (Token.isSpecialWord(buff)) {
-                                    tokens.add(new Token(Token.SpecialWords.get(buff), buff));
-                                } else {
-                                    tokens.add(identifier(buff));
-                                }
-                                buff = "";
-                            }
-                        } else {
-                            throw new Exception("Подмножество поддерживает только буквы "
-                                    + "латинского и русского алфавитов.");
+                    if (isAlpha(curS)) {
+                        buff += curS;
+                        if (buff.length() > 12) {
+                            throw new Exception("Идентификатор не может содержать более 12 символов.");
                         }
+
+                        if (last) closeWord();
                     } else if (isDigit(curS)) {
                         buff += curS;
                         if (buff.length() > 12) {
                             throw new Exception("Идентификатор не может содержать более 12 символов.");
                         }
 
-                        if (last) {
-                            if (Token.isSpecialWord(buff)) {
-                                tokens.add(new Token(Token.SpecialWords.get(buff), buff));
-                            } else {
-                                tokens.add(identifier(buff));
-                            }
-                            buff = "";
-                        }
+                        if (last) closeWord();
                     } else {
-                        if (Token.isSpecialWord(buff)) {
-                            tokens.add(new Token(Token.SpecialWords.get(buff), buff));
-                        } else {
-                            tokens.add(identifier(buff));
-                        }
-                        buff = "";
+                        closeWord();
 
                         if (isDELIMITERS(curS)) {
                             if (curS != ' ' && curS != '\n' && curS != '\r' && curS != '\t') {
@@ -182,7 +147,7 @@ public class Analyz {
                             buff = "";
                         }
                    } else {
-                        if (Character.isLetter(curS)) {
+                        if (isAlpha(curS)) {
                             throw new Exception("Следующим символом литерала "
                                     + "не может быть символ " + curS + ".");
                         }
@@ -209,12 +174,7 @@ public class Analyz {
 
         if (!buff.isEmpty()) {
             if (isAlpha(buff.charAt(0))) {
-                if (Token.isSpecialWord(buff)) {
-                    tokens.add(new Token(Token.SpecialWords.get(buff), buff));
-                } else {
-                    tokens.add(identifier(buff));
-                }
-                buff = "";
+                closeWord();
             } else {
                 tokens.add(literal(buff));
                 buff = "";
@@ -222,7 +182,17 @@ public class Analyz {
         }
     }
 
+    private void closeWord() {
+        if (Token.isSpecialWord(buff)) {
+            tokens.add(new Token(Token.SpecialWords.get(buff), buff));
+        } else {
+            tokens.add(identifier(buff));
+        }
+        buff = "";
+    }
+
     private Token identifier(String word) {
+        word = word.toLowerCase(java.util.Locale.ROOT);
         Integer n = identifiers.get(word);
         if (n == null) {
             identifiers.put(word, n = ++idNum);

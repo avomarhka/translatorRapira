@@ -6,6 +6,20 @@ public class SintaxLR_Gener {
     int index = 0;
     Deque<Integer> sost;
     Deque<TokenType> razb;
+    String error = "";
+
+    public String getError() {
+        return error;
+    }
+
+    private int oshibka() {
+        int sostoyanie = sost.isEmpty() ? -1 : sost.peek();
+        String vstretilos;
+        if (index < tokens.size()) vstretilos = "'" + tokens.get(index).getValue() + "'";
+        else vstretilos = "конец текста";
+        error = "Ошибка в состоянии " + sostoyanie + ". Встретилось " + vstretilos + ".";
+        return sostoyanie;
+    }
 
     public SintaxLR_Gener(List<Token> tokens, Semantics semantics) {
         this.tokens = tokens;
@@ -49,7 +63,7 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.TYPE) pereh(4);
                     else if (razb.peek() == TokenType.INT) pereh(1);
                     else if (razb.peek() == TokenType.SHORT) pereh(2);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -58,7 +72,7 @@ public class SintaxLR_Gener {
                         semantics.D1(tokens.get(index - 1));
                         priv(1, TokenType.TYPE);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -67,13 +81,13 @@ public class SintaxLR_Gener {
                         semantics.D1(tokens.get(index - 1));
                         priv(1, TokenType.TYPE);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 3: {
                     if (razb.peek() == TokenType.OPIS) priv(1, TokenType.SPIS_OPIS);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -81,7 +95,7 @@ public class SintaxLR_Gener {
                     if (razb.peek() == TokenType.TYPE) sdvig();
                     else if (razb.peek() == TokenType.SPIS_PER) pereh(6);
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(5);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -90,7 +104,7 @@ public class SintaxLR_Gener {
                         semantics.D2(tokens.get(index - 1));
                         priv(1, TokenType.SPIS_PER);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -101,7 +115,7 @@ public class SintaxLR_Gener {
                     } else if (razb.peek() == TokenType.SPIS_PER && tokens.get(index).getType() == TokenType.SEMICOLON) {
                         priv(2, TokenType.OPIS);
                     } else {
-                        return sost.peek();
+                        return oshibka();
                     }
                     break;
                 }
@@ -109,7 +123,7 @@ public class SintaxLR_Gener {
                 case 7: {
                     if (razb.peek() == TokenType.COMMA) sdvig();
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(8);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -118,14 +132,14 @@ public class SintaxLR_Gener {
                         semantics.D2(tokens.get(index - 1));
                         priv(3, TokenType.SPIS_PER);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 9: {
                     if (razb.peek() == TokenType.SPIS_OPIS) sdvig();
                     else if (razb.peek() == TokenType.SEMICOLON) pereh(10);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -144,13 +158,13 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.TYPE) pereh(4);
                     else if (razb.peek() == TokenType.INT) pereh(1);
                     else if (razb.peek() == TokenType.SHORT) pereh(2);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 11: {
                     if (razb.peek() == TokenType.OPIS) priv(3, TokenType.SPIS_OPIS);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -159,7 +173,7 @@ public class SintaxLR_Gener {
                         semantics.D7(tokens.get(index - 1));
                         priv(1, TokenType.ElEM);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -168,7 +182,7 @@ public class SintaxLR_Gener {
                         semantics.D8(tokens.get(index - 1));
                         priv(1, TokenType.ElEM);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -180,7 +194,6 @@ public class SintaxLR_Gener {
                             || tokens.get(index).getType() == TokenType.MINUS
                             || tokens.get(index).getType() == TokenType.MUL
                             || tokens.get(index).getType() == TokenType.DIV
-                            || tokens.get(index).getType() == TokenType.POW
                             || tokens.get(index).getType() == TokenType.IDIV)) {
                         sdvig();
                     }
@@ -189,9 +202,8 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.MINUS) pereh(16);
                     else if (razb.peek() == TokenType.MUL) pereh(17);
                     else if (razb.peek() == TokenType.DIV) pereh(18);
-                    else if (razb.peek() == TokenType.POW) pereh(19);
                     else if (razb.peek() == TokenType.IDIV) pereh(20);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -201,7 +213,7 @@ public class SintaxLR_Gener {
                         priv(1, TokenType.DEISTV);
                         pereh(23);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -211,7 +223,7 @@ public class SintaxLR_Gener {
                         priv(1, TokenType.DEISTV);
                         pereh(23);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -221,7 +233,7 @@ public class SintaxLR_Gener {
                         priv(1, TokenType.DEISTV);
                         pereh(23);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -231,17 +243,7 @@ public class SintaxLR_Gener {
                         priv(1, TokenType.DEISTV);
                         pereh(23);
                     }
-                    else return sost.peek();
-                    break;
-                }
-
-                case 19: {
-                    if (razb.peek() == TokenType.POW) {
-                        semantics.op("**");
-                        priv(1, TokenType.DEISTV);
-                        pereh(23);
-                    }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -251,19 +253,19 @@ public class SintaxLR_Gener {
                         priv(1, TokenType.DEISTV);
                         pereh(23);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 21: {
                     if (razb.peek() == TokenType.OPER) priv(1, TokenType.SPIS_OPER);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 22: {
                     if (razb.peek() == TokenType.YSL) priv(1, TokenType.OPER);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -272,7 +274,7 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.ElEM) pereh(24);
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(12);
                     else if (razb.peek() == TokenType.LITERAL) pereh(13);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -281,13 +283,13 @@ public class SintaxLR_Gener {
                         priv(3, TokenType.A_F);
                         pereh(26);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 25: {
                     if (razb.peek() == TokenType.PR_ARIF) priv(1, TokenType.OPER);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -297,14 +299,14 @@ public class SintaxLR_Gener {
                         sdvig();
                         pereh(27);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 27: {
                     if (razb.peek() == TokenType.ASSIGN) sdvig();
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(28);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -313,7 +315,7 @@ public class SintaxLR_Gener {
                         semantics.D9(tokens.get(index - 1));
                         priv(3, TokenType.PR_ARIF);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -328,7 +330,7 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.LPAR) pereh(30);
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(31);
                     else if (razb.peek() == TokenType.LITERAL) pereh(32);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -342,7 +344,7 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.D) pereh(33);
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(31);
                     else if (razb.peek() == TokenType.LITERAL) pereh(32);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -351,7 +353,7 @@ public class SintaxLR_Gener {
                         semantics.D7(tokens.get(index - 1));
                         priv(1, TokenType.D);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -360,13 +362,13 @@ public class SintaxLR_Gener {
                         semantics.D8(tokens.get(index - 1));
                         priv(1, TokenType.D);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 33: {
                     if (razb.peek() == TokenType.D) priv(1, TokenType.C);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -376,19 +378,19 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.LPAR) pereh(30);
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(31);
                     else if (razb.peek() == TokenType.LITERAL) pereh(32);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 35: {
                     if (razb.peek() == TokenType.D) priv(2, TokenType.C);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 36: {
                     if (razb.peek() == TokenType.C) priv(1, TokenType.B);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -409,7 +411,7 @@ public class SintaxLR_Gener {
                         sdvig();
                         pereh(38);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -421,13 +423,13 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.LPAR) pereh(30);
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(31);
                     else if (razb.peek() == TokenType.LITERAL) pereh(32);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 39: {
                     if (razb.peek() == TokenType.C) priv(3, TokenType.B);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -447,7 +449,7 @@ public class SintaxLR_Gener {
                         sdvig();
                         pereh(41);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -460,7 +462,7 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.LPAR) pereh(30);
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(31);
                     else if (razb.peek() == TokenType.LITERAL) pereh(32);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -481,7 +483,7 @@ public class SintaxLR_Gener {
                         sdvig();
                         pereh(43);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -493,13 +495,13 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.LPAR) pereh(30);
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(31);
                     else if (razb.peek() == TokenType.LITERAL) pereh(32);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 44: {
                     if (razb.peek() == TokenType.C) priv(3, TokenType.B);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -513,49 +515,49 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.LESS_EQ) pereh(50);
                     else if (razb.peek() == TokenType.MORE) pereh(51);
                     else if (razb.peek() == TokenType.MORE_EQ) pereh(52);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 46: {
                     if (razb.peek() == TokenType.RPAR) { semantics.op(")"); priv(3, TokenType.D); }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 47: {
                     if (razb.peek() == TokenType.EQUAL) { semantics.op("="); priv(1, TokenType.OPER_SR); }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 48: {
                     if (razb.peek() == TokenType.NOT_EQUAL) { semantics.op("/="); priv(1, TokenType.OPER_SR); }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 49: {
                     if (razb.peek() == TokenType.LESS) { semantics.op("<"); priv(1, TokenType.OPER_SR); }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 50: {
                     if (razb.peek() == TokenType.LESS_EQ) { semantics.op("<="); priv(1, TokenType.OPER_SR); }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 51: {
                     if (razb.peek() == TokenType.MORE) { semantics.op(">"); priv(1, TokenType.OPER_SR); }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 52: {
                     if (razb.peek() == TokenType.MORE_EQ) { semantics.op(">="); priv(1, TokenType.OPER_SR); }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -569,7 +571,7 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.LPAR) pereh(30);
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(31);
                     else if (razb.peek() == TokenType.LITERAL) pereh(32);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -589,7 +591,7 @@ public class SintaxLR_Gener {
                         sdvig();
                         pereh(55);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -602,7 +604,7 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.LPAR) pereh(30);
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(31);
                     else if (razb.peek() == TokenType.LITERAL) pereh(32);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -623,7 +625,7 @@ public class SintaxLR_Gener {
                         sdvig();
                         pereh(57);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -635,13 +637,13 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.LPAR) pereh(30);
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(31);
                     else if (razb.peek() == TokenType.LITERAL) pereh(32);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 58: {
                     if (razb.peek() == TokenType.C) priv(3, TokenType.B);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -662,7 +664,7 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.LESS_EQ) pereh(50);
                     else if (razb.peek() == TokenType.MORE) pereh(51);
                     else if (razb.peek() == TokenType.MORE_EQ) pereh(52);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -677,7 +679,7 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.ElEM) pereh(14);
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(12);
                     else if (razb.peek() == TokenType.LITERAL) pereh(13);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -687,7 +689,7 @@ public class SintaxLR_Gener {
                         semantics.D5();
                         pereh(62);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -712,13 +714,13 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(12);
                     else if (razb.peek() == TokenType.LITERAL) pereh(13);
                     else if (razb.peek() == TokenType.ELSE) pereh(65);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 63: {
                     if (razb.peek() == TokenType.OPER) priv(3, TokenType.SPIS_OPER);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -736,14 +738,14 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.ElEM) pereh(14);
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(12);
                     else if (razb.peek() == TokenType.LITERAL) pereh(13);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 66: {
                     if (razb.peek() == TokenType.SPIS_OPER) sdvig();
                     else if (razb.peek() == TokenType.SEMICOLON) pereh(67);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -765,14 +767,14 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.ElEM) pereh(14);
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(12);
                     else if (razb.peek() == TokenType.LITERAL) pereh(13);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 68: {
                     if (razb.peek() == TokenType.N_CH) sdvig();
                     else if (razb.peek() == TokenType.ALL) pereh(69);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -781,14 +783,14 @@ public class SintaxLR_Gener {
                         semantics.D6();
                         priv(7, TokenType.YSL);
                     }
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 71: {
                     if (razb.peek() == TokenType.SPIS_OPER) sdvig();
                     else if (razb.peek() == TokenType.SEMICOLON) pereh(72);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
@@ -809,26 +811,26 @@ public class SintaxLR_Gener {
                     else if (razb.peek() == TokenType.ElEM) pereh(14);
                     else if (razb.peek() == TokenType.IDENTIFIER) pereh(12);
                     else if (razb.peek() == TokenType.LITERAL) pereh(13);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 73: {
                     if (razb.peek() == TokenType.END) sdvig();
                     else if (razb.peek() == TokenType.SEMICOLON) pereh(74);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
                 case 74: {
                     if (razb.peek() == TokenType.SEMICOLON) priv(6, TokenType.PROG);
-                    else return sost.peek();
+                    else return oshibka();
                     break;
                 }
 
             }
             } catch (IndexOutOfBoundsException ex) {
-                return sost.peek();
+                return oshibka();
             }
         }
     }
