@@ -5,6 +5,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
 
 import java.io.File;
@@ -52,6 +53,7 @@ public class MainController {
         bind(symNumCol, symTextCol, null);
         fillStaticTables();
         sourceArea.setEditable(true);
+        resultArea.setFont(Font.font("Consolas", 13));
         if (Files.isRegularFile(file)) {
             try {
                 sourceArea.setText(Files.readString(file));
@@ -123,9 +125,7 @@ public class MainController {
 
         StringBuilder out = new StringBuilder();
         out.append("Токены\n");
-        for (Token token : analyz.getTokens()) {
-            out.append(token).append('\n');
-        }
+        out.append(formatTokens(analyz.getTokens()));
         out.append("\nЛексические ошибки\n");
         out.append(lexError == null ? "Ошибок не обнаружено." : lexError.getMessage());
         resultArea.setText(out.toString());
@@ -226,6 +226,28 @@ public class MainController {
         gener.getCode().forEach(line -> out.append(line).append('\n'));
         out.append("\nФайл: ").append(Path.of("byteCode.txt").toAbsolutePath());
         resultArea.setText(out.toString());
+    }
+
+    private String formatTokens(List<Token> tokens) {
+        int width = 0;
+        for (Token token : tokens) {
+            width = Math.max(width, tokenLabel(token).length());
+        }
+        StringBuilder out = new StringBuilder();
+        for (Token token : tokens) {
+            String label = tokenLabel(token);
+            out.append(label);
+            out.append(" ".repeat(width - label.length()));
+            out.append(": ").append(token.getValue()).append('\n');
+        }
+        return out.toString();
+    }
+
+    private String tokenLabel(Token token) {
+        if (token.number > 0) {
+            return token.type + "-" + token.number;
+        }
+        return String.valueOf(token.type);
     }
 
     private boolean hasUndeclared() {
