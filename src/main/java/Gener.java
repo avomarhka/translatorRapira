@@ -70,6 +70,10 @@ public class Gener {
             else if (!elm.equals(";")) L10(elm);
         }
 
+        List<String> formatted = formatCode(code);
+        code.clear();
+        code.addAll(formatted);
+
         try (FileWriter writer = new FileWriter(file)) {
             for (String line : code) {
                 writer.write(line);
@@ -78,6 +82,45 @@ public class Gener {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private List<String> formatCode(List<String> raw) {
+        List<String> out = new ArrayList<>();
+        int i = 0;
+        if (!raw.isEmpty() && raw.get(0).startsWith("public static main")) {
+            out.add("public static main(");
+            out.add("[Ljava/lang/String;)V");
+            i = 1;
+        }
+        int labelWidth = 2;
+        for (int k = i; k < raw.size(); k++) {
+            String line = raw.get(k);
+            if (line.endsWith(":")) {
+                labelWidth = Math.max(labelWidth, line.length() - 1);
+            }
+        }
+        String indent = " ".repeat(labelWidth + 2);
+        while (i < raw.size()) {
+            String line = raw.get(i);
+            if (line.endsWith(":")) {
+                String label = line.substring(0, line.length() - 1);
+                if (i + 1 < raw.size() && !raw.get(i + 1).endsWith(":")) {
+                    out.add(padLabel(label, labelWidth) + "  " + raw.get(i + 1).toUpperCase());
+                    i += 2;
+                } else {
+                    out.add(label);
+                    i++;
+                }
+            } else {
+                out.add(indent + line.toUpperCase());
+                i++;
+            }
+        }
+        return out;
+    }
+
+    private String padLabel(String label, int width) {
+        return label + " ".repeat(Math.max(0, width - label.length()));
     }
 
     private void L0() {
