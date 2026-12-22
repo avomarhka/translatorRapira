@@ -32,7 +32,7 @@ public class Token {
             TokenType.ASSIGN,   TokenType.EQUAL,
             TokenType.LESS_EQ,  TokenType.MORE_EQ, TokenType.NOT_EQUAL,
             TokenType.PLUS,     TokenType.MINUS,   TokenType.MUL, TokenType.DIV,
-            TokenType.POW,      TokenType.IDIV
+            TokenType.IDIV
     };
 
     public static boolean isDelimiters(Token token) {
@@ -59,7 +59,7 @@ public class Token {
         {
             return false;
         }
-        return (SpecialWords.containsKey(word));
+        return SpecialWords.containsKey(word);
     }
 
     public static final Map<String, TokenType> SpecialSymbols = new HashMap<>();
@@ -81,7 +81,6 @@ public class Token {
         SpecialSymbols.put("-", TokenType.MINUS); //23
         SpecialSymbols.put("*", TokenType.MUL);//24
         SpecialSymbols.put("/", TokenType.DIV);//25
-        SpecialSymbols.put("**", TokenType.POW);//26
         SpecialSymbols.put("//", TokenType.IDIV);//27
     }
 

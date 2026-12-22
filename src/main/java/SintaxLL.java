@@ -407,14 +407,14 @@ public class SintaxLL {
     }
 
     //<хвост> ::= ε                –>
-    //<хвост> ::= <действ><эл>     + - * / ** //
+    //<хвост> ::= <действ><эл>     + - * / //
     private int Xvost() throws Exception {
         Token tmp = tokens.get(index);
         if (tmp.type == TokenType.ASSIGN){
             return -1;
         }else if (tmp.type == TokenType.PLUS || tmp.type == TokenType.MINUS
                     || tmp.type == TokenType.MUL || tmp.type == TokenType.DIV
-                    || tmp.type == TokenType.POW || tmp.type == TokenType.IDIV) {
+                    || tmp.type == TokenType.IDIV) {
             int kod = Deist();
             if (kod >= 0) return kod;
             return Elem();
@@ -427,7 +427,6 @@ public class SintaxLL {
     //<действ>   ::=   -
     //<действ>   ::=   *
     //<действ>   ::=   /
-    //<действ>   ::=  **
     //<действ>   ::=   //
     private int Deist() throws Exception {
         Token tmp = tokens.get(index);
@@ -442,9 +441,6 @@ public class SintaxLL {
                 index++;
                 return -1;
             case DIV:
-                index++;
-                return -1;
-            case POW:
                 index++;
                 return -1;
             case IDIV:

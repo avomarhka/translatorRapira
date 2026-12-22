@@ -5,6 +5,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
 
 import java.io.File;
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 public class MainController {
-    private static final Path file = Path.of("F:/projectsIdea/translator/input.txt");
+    private static final Path file = Path.of("input.txt").toAbsolutePath();
 
     @FXML private TextArea sourceArea;
     @FXML private TextArea resultArea;
@@ -42,6 +43,7 @@ public class MainController {
     private String analyzedText;
     private boolean lexOk;
     private int syntaxCode = 1;
+    private String syntaxError = "";
 
     @FXML
     private void initialize() {
@@ -51,6 +53,7 @@ public class MainController {
         bind(symNumCol, symTextCol, null);
         fillStaticTables();
         sourceArea.setEditable(true);
+        resultArea.setFont(Font.font("Consolas", 13));
         if (Files.isRegularFile(file)) {
             try {
                 sourceArea.setText(Files.readString(file));
@@ -122,9 +125,7 @@ public class MainController {
 
         StringBuilder out = new StringBuilder();
         out.append("Токены\n");
-        for (Token token : analyz.getTokens()) {
-            out.append(token).append('\n');
-        }
+        out.append(formatTokens(analyz.getTokens()));
         out.append("\nЛексические ошибки\n");
         out.append(lexError == null ? "Ошибок не обнаружено." : lexError.getMessage());
         resultArea.setText(out.toString());
@@ -140,15 +141,23 @@ public class MainController {
         try {
             SintaxLR_Gener sintaxLR = new SintaxLR_Gener(analyz.getTokens(), semantics);
             syntaxCode = sintaxLR.sintaxLR();
+            syntaxError = sintaxLR.getError();
         } catch (Exception ex) {
             syntaxCode = 1;
-            resultArea.setText(ex.getMessage() == null ? "Синтаксическая ошибка." : ex.getMessage());
+            syntaxError = ex.getMessage() == null ? "Синтаксическая ошибка." : ex.getMessage();
+            resultArea.setText(syntaxError);
             return;
         }
         if (syntaxCode < 0) {
-            resultArea.setText("Синтаксических ошибок не обнаружено.");
+            if (semantics.getSemanticErrors().isEmpty()) {
+                resultArea.setText("Синтаксических ошибок не обнаружено.");
+            } else {
+                StringBuilder out = new StringBuilder("Синтаксических ошибок не обнаружено.\n\nСемантические ошибки\n");
+                semantics.getSemanticErrors().forEach(line -> out.append(line).append('\n'));
+                resultArea.setText(out.toString());
+            }
         } else {
-            resultArea.setText("!! Ошибка в состоянии " + syntaxCode + " !!");
+            resultArea.setText(syntaxError);
         }
     }
 
@@ -159,19 +168,22 @@ public class MainController {
         }
 
         StringBuilder out = new StringBuilder();
-        if (syntaxCode > 0) {
-            resultArea.setText("!! Ошибка в состоянии " + syntaxCode
-                    + ". Выполнение трансляции невозможно !!");
+        if (syntaxCode >= 0) {
+            resultArea.setText(syntaxError + " Выполнение трансляции невозможно.");
             return;
-        } 
+        }
+        if (hasUndeclared()) {
+            resultArea.setText(undeclaredMessage("Трансляция не выполнена."));
+            return;
+        }
         out.append("\nСемантические ошибки\n");
         if (semantics.getSemanticErrors().isEmpty()) {
             out.append("Ошибок не обнаружено.\n");
         } else {
             semantics.getSemanticErrors().forEach(line -> out.append(line).append('\n'));
         }
-        out.append("\nОбратная польская запись\n");
-        out.append(String.join(" ", semantics.getPolis()));
+//        out.append("\nОбратная польская запись\n");
+//        out.append(String.join(" ", semantics.getPolis()));
         out.append("\n\nПольская запись логических выражений\n");
         if (semantics.getLogicPolis().isEmpty()) {
             out.append("нет\n");
@@ -195,8 +207,11 @@ public class MainController {
         }
 
         if (syntaxCode >= 0) {
-            resultArea.setText("Генерация не выполнена: во входном тексте есть синтаксическая ошибка в состоянии "
-                    + syntaxCode + ".");
+            resultArea.setText("Генерация не выполнена. " + syntaxError);
+            return;
+        }
+        if (hasUndeclared()) {
+            resultArea.setText(undeclaredMessage("Генерация не выполнена."));
             return;
         }
         Gener gener = new Gener();
@@ -209,8 +224,49 @@ public class MainController {
         }
         out.append("Байт-код\n");
         gener.getCode().forEach(line -> out.append(line).append('\n'));
-        out.append("\nФайл: F:\\projectsIdea\\translator\\byteCode.txt");
+        out.append("\nФайл: ").append(Path.of("byteCode.txt").toAbsolutePath());
         resultArea.setText(out.toString());
+    }
+
+    private String formatTokens(List<Token> tokens) {
+        int width = 0;
+        for (Token token : tokens) {
+            width = Math.max(width, tokenLabel(token).length());
+        }
+        StringBuilder out = new StringBuilder();
+        for (Token token : tokens) {
+            String label = tokenLabel(token) + ":";
+            out.append(label);
+            out.append(" ".repeat(width + 1 - label.length()));
+            out.append(token.getValue()).append('\n');
+        }
+        return out.toString();
+    }
+
+    private String tokenLabel(Token token) {
+        if (token.number > 0) {
+            return token.type + "-" + token.number;
+        }
+        return String.valueOf(token.type);
+    }
+
+    private boolean hasUndeclared() {
+        if (semantics == null) {
+            return false;
+        }
+        for (String line : semantics.getSemanticErrors()) {
+            if (line.contains("не объявлена")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String undeclaredMessage(String action) {
+        StringBuilder out = new StringBuilder(action);
+        out.append("\n\nСемантические ошибки\n");
+        semantics.getSemanticErrors().forEach(line -> out.append(line).append('\n'));
+        return out.toString();
     }
 
     private boolean readyForSyntax() {

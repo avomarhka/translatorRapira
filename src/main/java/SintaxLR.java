@@ -151,13 +151,12 @@ public class SintaxLR {
 
                 case 14:{
                     if (razb.peek() == TokenType.ElEM &&  tokens.get(index).getType() == TokenType.ASSIGN ) priv(1,TokenType.A_F);
-                    else if (razb.peek() == TokenType.ElEM && (tokens.get(index).getType() == TokenType.PLUS || tokens.get(index).getType() == TokenType.MINUS || tokens.get(index).getType() == TokenType.MUL || tokens.get(index).getType() == TokenType.DIV || tokens.get(index).getType() == TokenType.POW || tokens.get(index).getType() == TokenType.IDIV))  sdvig();
+                    else if (razb.peek() == TokenType.ElEM && (tokens.get(index).getType() == TokenType.PLUS || tokens.get(index).getType() == TokenType.MINUS || tokens.get(index).getType() == TokenType.MUL || tokens.get(index).getType() == TokenType.DIV || tokens.get(index).getType() == TokenType.IDIV))  sdvig();
                     else if (razb.peek() == TokenType.DEISTV) pereh(24);
                     else if (razb.peek() == TokenType.PLUS) pereh(15);
                     else if (razb.peek() == TokenType.MINUS) pereh(16);
                     else if (razb.peek() == TokenType.MUL) pereh(17);
                     else if (razb.peek() == TokenType.DIV) pereh(18);
-                    else if (razb.peek() == TokenType.POW) pereh(19);
                     else if (razb.peek() == TokenType.IDIV) pereh(20);
                     else return sost.peek();
                     break;
@@ -183,12 +182,6 @@ public class SintaxLR {
 
                 case 18:{
                     if (razb.peek() == TokenType.DIV) priv(1, TokenType.DEISTV);
-                    else return sost.peek();
-                    break;
-                }
-
-                case 19:{
-                    if (razb.peek() == TokenType.POW) priv(1, TokenType.DEISTV);
                     else return sost.peek();
                     break;
                 }

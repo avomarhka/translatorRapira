@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane prefHeight="700.0" prefWidth="980.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="MainController">
+   <children>
+      <GridPane layoutY="28.0" prefHeight="612.0" prefWidth="980.0" AnchorPane.bottomAnchor="10.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="10.0">
+        <columnConstraints>
+          <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+          <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+        </columnConstraints>
+        <rowConstraints>
+          <RowConstraints maxHeight="360.0" minHeight="10.0" prefHeight="280.0" vgrow="SOMETIMES" />
+          <RowConstraints maxHeight="160.0" minHeight="10.0" prefHeight="80.0" vgrow="SOMETIMES" />
+          <RowConstraints maxHeight="280.0" minHeight="10.0" prefHeight="180.0" vgrow="SOMETIMES" />
+        </rowConstraints>
+         <children>
+            <VBox prefHeight="200.0" prefWidth="100.0">
+               <children>
+                  <Label text="Исходная программа" />
+                  <TextArea fx:id="sourceArea" prefHeight="200.0" prefWidth="200.0" wrapText="true" VBox.vgrow="ALWAYS" />
+               </children>
+               <padding>
+                  <Insets right="5.0" />
+               </padding>
+            </VBox>
+            <VBox prefWidth="100.0" GridPane.columnIndex="1" GridPane.rowSpan="3">
+               <children>
+                  <Label text="Результаты" />
+                  <TextArea fx:id="resultArea" editable="false" prefWidth="320.0" wrapText="true" VBox.vgrow="ALWAYS" />
+               </children>
+               <padding>
+                  <Insets right="5.0" />
+               </padding>
+            </VBox>
+            <VBox prefHeight="200.0" prefWidth="100.0" spacing="4.0" GridPane.columnIndex="2">
+               <children>
+                  <Label text="Таблица индетификаторов" />
+                  <TableView fx:id="idTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                      <TableColumn fx:id="idNumCol" prefWidth="75.0" text="№" />
+                      <TableColumn fx:id="idNameCol" prefWidth="75.0" text="Имя" />
+                        <TableColumn fx:id="idTypeCol" prefWidth="75.0" text="Тип" />
+                    </columns>
+                     <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                     </columnResizePolicy>
+                  </TableView>
+                  <Label text="Таблица литералов" />
+                  <TableView fx:id="literalTable" VBox.vgrow="ALWAYS">
+                     <columns>
+                        <TableColumn fx:id="litNumCol" prefWidth="75.0" text="№" />
+                        <TableColumn fx:id="litTextCol" prefWidth="75.0" text="Литерал" />
+                     </columns>
+                     <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                     </columnResizePolicy>
+                  </TableView>
+               </children>
+            </VBox>
+            <VBox GridPane.rowIndex="1">
+               <children>
+                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onEdit" text="Редактировать" VBox.vgrow="ALWAYS" />
+                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onSave" text="Сохранить" VBox.vgrow="ALWAYS">
+                     <VBox.margin>
+                        <Insets top="5.0" />
+                     </VBox.margin></Button>
+                  <Button layoutX="10.0" layoutY="35.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onClear" text="Очистить">
+                     <VBox.margin>
+                        <Insets top="5.0" />
+                     </VBox.margin></Button>
+               </children>
+               <GridPane.margin>
+                  <Insets right="5.0" top="5.0" />
+               </GridPane.margin>
+            </VBox>
+            <VBox spacing="6.0" GridPane.rowIndex="2">
+               <children>
+                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onLex" text="Лексика" />
+                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onSyntax" text="Синтаксис" />
+                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onTranslate" text="Трансляция" />
+                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onGenerate" text="Генерация" />
+               </children>
+               <padding>
+                  <Insets right="5.0" />
+               </padding>
+            </VBox>
+            <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="2" GridPane.rowIndex="1">
+               <children>
+                  <Label text="Таблица служебных слов" />
+                  <TableView fx:id="wordTable" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
+                     <columns>
+                        <TableColumn fx:id="wordNumCol" prefWidth="75.0" text="№" />
+                        <TableColumn fx:id="wordTextCol" prefWidth="75.0" text="Служебное слово" />
+                     </columns>
+                     <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                     </columnResizePolicy>
+                  </TableView>
+               </children>
+               <padding>
+                  <Insets top="5.0" />
+               </padding>
+            </VBox>
+            <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="2" GridPane.rowIndex="2">
+               <children>
+                  <Label text="Таблица служебных символов" />
+                  <TableView fx:id="symbolTable" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
+                     <columns>
+                        <TableColumn fx:id="symNumCol" prefWidth="75.0" text="№" />
+                        <TableColumn fx:id="symTextCol" prefWidth="75.0" text="Служебный символ" />
+                     </columns>
+                     <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                     </columnResizePolicy>
+                  </TableView>
+               </children>
+            </VBox>
+         </children>
+      </GridPane>
+   </children>
+</AnchorPane>

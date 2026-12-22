@@ -1,0 +1,12 @@
+SintaxLR.class
+SintaxLL.class
+Token.class
+TokenType.class
+FxMain.class
+SintaxLR_Gener.class
+MainController.class
+Gener.class
+MainController$Row.class
+Semantics.class
+SintaxLL$1.class
+Analyz.class
