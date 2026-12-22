@@ -1,25 +1,23 @@
-public static main([Ljava/lang/String;)V
-iload 1
-iconst_0
-if_icmple L0
-iconst_1
-s2i
-istore 2
-goto L1
-L0:
-iload 1
-iconst_0
-if_icmpne L2
-iconst_0
-s2i
-istore 2
-goto L3
-L2:
-iconst_m1
-s2i
-istore 2
-L3:
-L1:
-return
-MAXSTACK = 2
-MAXLOCALS = 3
+public static main(
+[Ljava/lang/String;)V
+    ILOAD 1
+    ICONST_0
+    IF_ICMPLE L0
+    ICONST_1
+    S2I
+    ISTORE 2
+    GOTO L1
+L0  ILOAD 1
+    ICONST_0
+    IF_ICMPNE L2
+    ICONST_0
+    S2I
+    ISTORE 2
+    GOTO L3
+L2  ICONST_M1
+    S2I
+    ISTORE 2
+L3
+L1  RETURN
+    MAXSTACK = 2
+    MAXLOCALS = 3
